@@ -25,8 +25,8 @@ let showIntro = false;
 
 // 语言表：0–4 是五个要读的实词，5–9 是语法词，10–11 是两个连接词，
 // 12 之后是铭牌上不完全翻译的装饰词和标点
-// the language: five words to be read, five grammar words,
-// two connectors that only hold a line together
+// 语言表：0–4 五个要读的实词，5–9 语法词，10–11 两个连接词，
+// 12 之后是不完全翻译的装饰词和标点
 let wForm = [];
 let wEn = [];
 let gForm = [];
@@ -43,17 +43,17 @@ let partName = [];
 let partObs = [];
 let partEn = [];
 let partText = [];     // the line recovered from the recording
-let partCandA = [];    // three of its words, offered as readings
+let partCandA = [];    // 其中三个词，作为候选给玩家点
 let partCandB = [];
 let partCandC = [];
-let partAns = [];      // the one that reads this part's word
+let partAns = [];      // 三个候选里真正对应那个词的一个
 let partBadgeX = [];
 let partBadgeY = [];
 let partTickX = [];
 let partTickY = [];
 
 // 备忘录：读出一个词就往里加一条
-// the memorandum, which grows
+// 备忘录：读出一个词就往里加一条
 let memoForm = [];
 let memoEn = [];
 let memoObject = [];
@@ -132,37 +132,35 @@ function restart() {
 
 
 // ------------------------------------------------------------
-// the language
+// 造词规则
 //
-// Every word fuses two of four languages: English, German, French,
-// Russian. None of them exists in any of them. Each one joins two
-// words that already meant the same thing, the way a creole keeps
-// half of each parent.
+// 每个词由英、德、法、俄四种语言里取两个词根拼成，而且在四种语言里都不存在。
+// 两个词根本来意思相同，拼起来像克里奥尔语——听着耳熟，却读不懂。
 // ------------------------------------------------------------
 
 // ============ 三、语言：造词与语法 ============
 // 每个词由英/德/法/俄四个词里的两个词根拼成，四种语言里都不存在。
 // 语法只保留最基本的：句首大写、句末标点、复数靠重复、否定是一个独立的词。
 function defineLanguage() {
-  // read: what the object's own labels let you work out
+  // 手机自己的界面标签能让你猜到的词
   wForm[0] = "klangzvuk";   wEn[0] = "MUSIC";
   wForm[1] = "slovomot";    wEn[1] = "MESSAGE";
   wForm[2] = "bildshot";    wEn[2] = "PICTURE";
   wForm[3] = "zarykraft";   wEn[3] = "CHARGE";
   wForm[4] = "zeitchas";    wEn[4] = "TIME";
 
-  // given: the grammar the archive has already glossed for you
+  // 语法词：档案已经替你注好的
   gForm[0] = "?";           gEn[0] = "question";
   gForm[1] = "furpor";      gEn[1] = "for";
   gForm[2] = "gensmensch";  gEn[2] = "person";
   gForm[3] = "1";           gEn[3] = "one";
   gForm[4] = "nichtpas";    gEn[4] = "not";
 
-  // connectors: never asked about
+  // 连接词：从不提问
   cForm[0] = "vondes";
   cForm[1] = "istvo";
 
-  // what the archive had already read, and hands you from the start
+  // 档案一开始就给你的词
   givenForm[0] = "?";          givenEn[0] = "question";
   givenForm[1] = "vondes";     givenEn[1] = "of, from";
   givenForm[2] = "furpor";     givenEn[2] = "for";
@@ -172,7 +170,7 @@ function defineLanguage() {
   givenForm[6] = "comviel";    givenEn[6] = "how many";
   givenForm[7] = "diesapp";    givenEn[7] = "this app";
 
-  // the rest of their speech, left unread
+  // 它们语言里剩下的部分，一直没被读懂
   xForm[0] = "svetlum";     // light    FR lumiere + RU svet
   xForm[1] = "kleinpeu";    // small    DE klein + FR peu
   xForm[2] = "immerlong";   // always   DE immer + EN long
@@ -289,7 +287,7 @@ function formOf(code) {
 }
 
 
-// the object and its five parts
+// 五段铭文对应的五个部件
 
 // ============ 四、铭牌数据：五个部件 ============
 // 每个部件一行：名字、描述、它发出的声音、未来语言那一句、要读的词、
@@ -307,7 +305,7 @@ function definePlate() {
   partEn[3] = "Messages";
   partEn[4] = "Camera";
 
-  // what was recovered from the recording that plays at this part
+  // 在部件上播放的那段录音里恢复出来的话
   partText[0] = "what time is it, my phone is dead";
   partCandA[0] = "time";     partCandB[0] = "phone";  partCandC[0] = "dead";
   partAns[0] = "time";
@@ -334,17 +332,15 @@ function definePlate() {
   partObs[3] = "The second square. Opened, it holds short lines written in another hand, answers kept in the order they arrived, each one with a figure beside it.";
   partObs[4] = "The third square. Touched, it opens a circle of dark glass that holds whatever stands in front of it, then flashes as if it had taken something in.";
 
-  // clock -> TIME, battery -> FEED, music -> MUSIC,
-  // messages -> MESSAGE, camera -> SIGHT
-  // 1  people could read the time
+  // 1  人们可以读出时间
   partCap[0] = [7, 27, 28, 4, 20];
-  // 2  people had to charge it, always
+  // 2  人们必须给它充电，一直
   partCap[1] = [7, 29, 3, 18, 14, 20];
-  // 3  music is a joy for people
+  // 3  音乐是人的喜悦
   partCap[2] = [0, 11, 30, 6, 7, 20];
-  // 4  people shared messages and pictures
+  // 4  人们分享信息和图片
   partCap[3] = [7, 7, 31, 1, 18, 2, 20];
-  // 5  a picture is a small joy for a friend
+  // 5  一张照片是给朋友的小小喜悦
   partCap[4] = [2, 11, 13, 30, 6, 32, 20];
 
   partTarget[0] = 4;
@@ -370,13 +366,13 @@ function definePlate() {
 }
 
 
-// the note the archaeologist left
+// 考古学家留下的那段记录
 
 // ============ 五、记录页数据：一段话，四个空 ============
 // 这段是未来考古学家用未来语言写下的记录，-1 表示这里挖了一个空。
 // noteAnswer 按空格出现的顺序写着每个空该填哪个词。
 function defineNote() {
-  // the archaeologist's record, clause for clause
+  // 记录页正文：一句对一句写下来，-1 表示这里挖了一个空
   noteLines = [
     47, 11, 33, 20,                                     // the object is a phone
     38, 11, 4, 18, 48, 20,                              // top left the time, never-ending
@@ -396,13 +392,13 @@ function defineNote() {
 
   noteAnswer = [3, 0, 1, 2];
 
-  // only these carry a gloss; the rest has to be guessed from the sentence
+  // 只有这几个词会带上英文旁注，其余要靠句子去猜
   noteGlossed = [33, 36, 35, 44];
   noteSlots = [-1, -1, -1, -1];
 }
 
 
-// frame
+// 主循环
 
 // ============ 六、主循环 ============
 // 从后往前画：底纹 → 顶栏 → 铭牌 → 手机 → 音量条 → 五个标记 →
@@ -582,9 +578,9 @@ function drawSound() {
 }
 
 
-// writing their language
+// 把编号写成他们的语言
 
-// a capital begins a sentence, and follows a full stop or a question mark
+// 句首大写，句号或问号之后也要大写
 // 一行字里第 i 个词该怎么写：句首和句号后大写，标点贴着前一个词
 function shownForm(codes, i) {
   let f = formOf(codes[i]);
@@ -618,51 +614,6 @@ function codeColor(code) {
   return color(216, 178, 112);
 }
 
-// 把一串编号画成一行未来语言（不换行）
-function drawCodes(codes, x, y, size, hoverIndex, boxIndex) {
-  let cx = x;
-  textFont("Arial");
-  textAlign(LEFT, TOP);
-  textSize(size);
-
-  for (let i = 0; i < codes.length; i++) {
-    let f = shownForm(codes, i);
-    let hug = (f == "," || f == "." || f == "?");
-    let digit = (f.charAt(0) >= "0" && f.charAt(0) <= "9");
-    if (digit) {
-      textFont("Arial");
-    } else {
-      textFont("Arial");
-    }
-    textSize(size);
-    if (hug) {
-      cx = cx - size * 0.8;
-    }
-    if (i == hoverIndex) {
-      fill(255, 226, 160);
-    } else {
-      fill(codeColor(codes[i]));
-    }
-    text(f, cx, y);
-    let w = textWidth(f);
-
-    if (boxIndex == i) {
-      noFill();
-      stroke(226, 190, 126, 120);
-      strokeWeight(1);
-      rect(cx - 5, y - 5, w + 10, size + 10, 3);
-      noStroke();
-    }
-    if (hoverIndex == i) {
-      stroke(226, 190, 126, 130);
-      strokeWeight(1);
-      line(cx, y + size + 3, cx + w, y + size + 3);
-      noStroke();
-    }
-    cx = cx + w + size * 0.8;
-  }
-  return cx - x;
-}
 
 // 同上，但会换行；读过的词在头顶多一行绿色小字（"你的猜测浮在符号上方"）
 function drawCodesWrapped(codes, x, y, size, maxWidth, boxIndex) {
@@ -684,7 +635,7 @@ function drawCodesWrapped(codes, x, y, size, maxWidth, boxIndex) {
     if (!hug && (read[codes[i]] || all)) {
       rub = glossOf(codes[i], all);
     }
-    // a doubled word is a plural: gloss the pair once
+    // 重复的词表示复数，两个词只注一次
     if (i > 0 && codes[i] == codes[i - 1]) {
       rub = "";
     }
@@ -734,7 +685,7 @@ function drawCodesWrapped(codes, x, y, size, maxWidth, boxIndex) {
   return cy + size - y;
 }
 
-// where in a line the word being read sits
+// 这一行里要读的词在第几个位置
 // 这一行里哪个位置是要读的那个词
 function targetIndex(i) {
   for (let k = 0; k < partCap[i].length; k++) {
@@ -751,10 +702,37 @@ function capCodes(i) {
 }
 
 
-// the memorandum
+// 备忘录
 
 // ============ 七、备忘录 ============
 // 上半块是档案已经替我们读好的词，下半块是你读出来的词，一条一条往下长
+// 备忘录里的一小节：一条横线 + 一个小标题
+function memoSection(ruleY, labelY, label) {
+  stroke(196, 182, 154);
+  strokeWeight(1);
+  line(748, ruleY, 1224, ruleY);
+  noStroke();
+  fill(120, 108, 86);
+  textAlign(LEFT, CENTER);
+  textSize(9);
+  text(label, 748, labelY);
+}
+
+// 备忘录里的一条：未来词 + 破折号 + 英文
+// align 用 CENTER 时 y 是文字中线，用 TOP 时是顶边
+function memoEntry(x, y, form, en, s1, s2, c1, c2, align, dy) {
+  textFont("Arial");
+  textAlign(LEFT, align);
+  textSize(s1);
+  fill(c1);
+  text(form, x, y);
+  let w = textWidth(form);
+
+  textSize(s2);
+  fill(c2);
+  text("\u2014  " + en, x + w + 8, y + dy);
+}
+
 function drawMemo() {
   noStroke();
   fill(0, 0, 0, 70);
@@ -773,42 +751,16 @@ function drawMemo() {
   fill(118, 106, 84);
   text(memoForm.length + " / 5", 1224, 146);
 
-  stroke(196, 182, 154);
-  strokeWeight(1);
-  line(748, 162, 1224, 162);
-  noStroke();
-
-  fill(120, 108, 86);
-  textAlign(LEFT, CENTER);
-  textSize(9);
-  text("Already read", 748, 176);
+  memoSection(162, 176, "Already read");
 
   for (let i = 0; i < 8; i++) {
     let gx = 748 + (i % 2) * 244;
     let gy = 192 + floor(i / 2) * 24;
 
-    textFont("Arial");
-    textAlign(LEFT, CENTER);
-    textSize(12);
-    fill(150, 118, 74);
-    text(givenForm[i], gx, gy);
-    let w = textWidth(givenForm[i]);
-
-    textFont("Arial");
-    textSize(9);
-    fill(120, 110, 92);
-    text("\u2014 " + givenEn[i], gx + w + 8, gy + 1);
+    memoEntry(gx, gy, givenForm[i], givenEn[i], 12, 9, color(150, 118, 74), color(120, 110, 92), CENTER, 1);
   }
 
-  stroke(196, 182, 154);
-  strokeWeight(1);
-  line(748, 282, 1224, 282);
-  noStroke();
-
-  fill(120, 108, 86);
-  textAlign(LEFT, CENTER);
-  textSize(9);
-  text("Written by you", 748, 292);
+  memoSection(282, 292, "Written by you");
 
   if (memoForm.length == 0) {
     fill(150, 138, 114);
@@ -823,17 +775,7 @@ function drawMemo() {
   for (let i = 0; i < memoForm.length; i++) {
     let my = 314 + i * 54;
 
-    textFont("Arial");
-    textAlign(LEFT, TOP);
-    textSize(16);
-    fill(150, 104, 52);
-    text(memoForm[i], 748, my);
-    let w = textWidth(memoForm[i]);
-
-    textFont("Arial");
-    textSize(13);
-    fill(48, 44, 36);
-    text("\u2014  " + memoEn[i], 748 + w + 8, my + 2);
+    memoEntry(748, my, memoForm[i], memoEn[i], 16, 13, color(150, 104, 52), color(48, 44, 36), TOP, 2);
 
     textSize(9);
     fill(140, 128, 106);
@@ -849,12 +791,12 @@ function drawMemo() {
 }
 
 
-// the band at the bottom
-
-// one part, as a small task
 
 
-// the note, and the words that float up to fill it
+
+
+
+// 记录页：拖词填空
 
 // ============ 八、记录页：拖词填空 ============
 // 词卡的固定位置（两排，用掉的留空位不重排）
@@ -871,28 +813,6 @@ function overSlot(L) {
   return mouseX > r.x && mouseX < r.x + r.w && mouseY > r.y && mouseY < r.y + r.h;
 }
 
-// 画一个词，必要时在它头顶加一行英文
-function drawNoteWord(code, f, x, y, size) {
-  let rub = glossOf(code, true);
-  let rs = max(9, size * 0.74);
-  textFont("Arial");
-  textAlign(LEFT, TOP);
-  textSize(rs);
-  let rw = rub == "" ? 0 : textWidth(rub);
-  textSize(size);
-  let w = textWidth(f);
-  let cell = max(w, rw);
-
-  if (rub != "") {
-    textSize(rs);
-    fill(122, 146, 118, noteAlpha);
-    text(rub, x + (cell - rw) / 2, y - rs - 2);
-  }
-  textSize(size);
-  fill(48, 44, 36, noteAlpha);
-  text(f, x + (cell - w) / 2, y);
-  return cell;
-}
 
 // 画一张可拖的词卡（未来语 + 英文）
 function drawNoteChip(i, x, y, w, h) {
@@ -1170,7 +1090,7 @@ function drawPartPanel(i) {
   drawPartZoom(i, x + 48, 610);
 }
 
-// the recovered line, with three of its words marked
+// 录音转写：三个候选词标出来
 // 把录音转写排成一行或两行，返回每个词的位置（画和点选共用一套坐标）
 function transcriptWords(i, x, y, size, maxW) {
   let words = partText[i].split(" ");
@@ -1255,7 +1175,7 @@ function isCand(i, word) {
   return word == partCandA[i] || word == partCandB[i] || word == partCandC[i];
 }
 
-// which marked word is under the mouse ("" for none)
+// 鼠标停在哪个候选词上（没有就返回空字符串）
 // 鼠标停在哪个候选词上
 function transcriptHover(i) {
   let words = partText[i].split(" ");
@@ -1294,7 +1214,7 @@ function transcriptAt(i) {
 }
 
 
-// the field note
+// 右上角 ? 打开的说明页
 
 // ============ 十、浮层 ============
 // 开头那张纸条：告诉未来的人先按电源键
@@ -1382,7 +1302,7 @@ function drawNote() {
 }
 
 
-// the object and its five parts
+// 五段铭文对应的五个部件
 
 // ------------------------------------------------------------
 
@@ -1440,7 +1360,7 @@ class Phone {
     rect(sx, sy, sw, sh, 26);
 
     if (!this.on) {
-      // nothing but the glass
+      // 只画玻璃，不带机身
       fill(255, 255, 255, 6);
       rect(sx, sy, sw, sh * 0.4, 26);
       return;
@@ -1761,7 +1681,7 @@ class Phone {
       text("Rick Astley", sx + 16, ay + aw + 42);
     }
 
-    // progress
+    // 进度条
     let px = sx + 16;
     let pw = sw - 32;
     let py = ay + aw + 62;
@@ -1774,7 +1694,7 @@ class Phone {
     fill(216, 178, 112);
     rect(px, py, pw * prog, 3, 2);
 
-    // play / pause
+    // 播放 / 暂停
     let bx = sx + sw / 2;
     let by = py + 34;
     noFill();
@@ -1835,7 +1755,7 @@ class Phone {
 }
 
 
-// zoom drawings
+// 五个部件的放大图
 
 // ============ 十二、小图与交互 ============
 // 五个部件的放大图（时钟、电池、音乐、信息、相机）
@@ -1899,7 +1819,7 @@ function drawPartZoom(i, cx, cy) {
 }
 
 
-// what a click means
+// 点击怎么解释
 
 // 一次点击从上到下判断：浮层 → 顶栏按钮 → 电源/音量 → 手机里的 app →
 // 五个标记 → 记录页的词卡 → 录音转写里的候选词
@@ -2037,7 +1957,7 @@ function loadStill(path, which) {
     }
   };
   im.onerror = function () {
-    // the p5 web editor has no folders unless you make them
+    // p5 网页编辑器里没有文件夹，所以退一步找同名的文件
     let alt = new Image();
     alt.onload = function () {
       if (which == "photo") {
@@ -2091,7 +2011,7 @@ function ensureSong() {
 function playMusic() {
   musicWanted = true;
   ensureSong();
-  // this runs inside the click, so the browser lets it start
+  // 这句在点击事件里执行，浏览器才允许播放
   audio.play().catch(function () {});
 }
 

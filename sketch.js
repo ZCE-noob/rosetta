@@ -1,15 +1,3 @@
-// ROSETTA ——「给未来的物件」
-//
-// 一块铭牌、一部手机、一本备忘录。铭牌上写着五句未来语言，每句里有一个词要你读出来：
-// 先点手机上的标记打开那个部件，听它发出的录音，在下面的转写里找出对应的词，
-// 找到了就写进右边的备忘录。五个词都读完之后，备忘录那一页会变成一位未来考古学家
-// 留下的记录——同样用未来语言写，挖掉四个词，要你把它们拖回去。
-//
-// 用到的东西：p5 绘图、数组、if/for、自定义函数、一个 class（Phone）、mousePressed。
-
-// ============ 一、状态变量 ============
-// 手机、资源、语言表、铭牌、备忘录、记录页、当前打开的是哪一块、是否已经读完。
-// 下面这段是手机和素材，可空（图片没加载到也不崩）
 let phone;
 let cam = null;
 let camReady = false;
@@ -23,10 +11,6 @@ let musicWanted = false;
 let audioFlats = 0;
 let showIntro = false;
 
-// 语言表：0–4 是五个要读的实词，5–9 是语法词，10–11 是两个连接词，
-// 12 之后是铭牌上不完全翻译的装饰词和标点
-// 语言表：0–4 五个要读的实词，5–9 语法词，10–11 两个连接词，
-// 12 之后是不完全翻译的装饰词和标点
 let wForm = [];
 let wEn = [];
 let gForm = [];
@@ -42,18 +26,16 @@ let partCap = [];
 let partName = [];
 let partObs = [];
 let partEn = [];
-let partText = [];     // the line recovered from the recording
-let partCandA = [];    // 其中三个词，作为候选给玩家点
+let partText = [];
+let partCandA = [];
 let partCandB = [];
 let partCandC = [];
-let partAns = [];      // 三个候选里真正对应那个词的一个
+let partAns = [];
 let partBadgeX = [];
 let partBadgeY = [];
 let partTickX = [];
 let partTickY = [];
 
-// 备忘录：读出一个词就往里加一条
-// 备忘录：读出一个词就往里加一条
 let memoForm = [];
 let memoEn = [];
 let memoObject = [];
@@ -78,9 +60,6 @@ let showNote = false;
 let wrongWord = [];
 let solved = false;
 
-
-// ============ 二、启动 ============
-// 建画布、加载两张图片、把语言/铭牌/记录三张表填好，然后回到初始状态
 function setup() {
   let cnv = createCanvas(1280, 800);
   cnv.style("max-width", "100%");
@@ -99,7 +78,6 @@ function setup() {
   showIntro = true;
 }
 
-// 重来一次：清空所有读过的词、备忘录和记录页，手机回到黑屏
 function restart() {
   for (let i = 0; i < 5; i++) {
     read[i] = false;
@@ -130,37 +108,22 @@ function restart() {
   phone.flash = 0;
 }
 
-
-// ------------------------------------------------------------
-// 造词规则
-//
-// 每个词由英、德、法、俄四种语言里取两个词根拼成，而且在四种语言里都不存在。
-// 两个词根本来意思相同，拼起来像克里奥尔语——听着耳熟，却读不懂。
-// ------------------------------------------------------------
-
-// ============ 三、语言：造词与语法 ============
-// 每个词由英/德/法/俄四个词里的两个词根拼成，四种语言里都不存在。
-// 语法只保留最基本的：句首大写、句末标点、复数靠重复、否定是一个独立的词。
 function defineLanguage() {
-  // 手机自己的界面标签能让你猜到的词
   wForm[0] = "klangzvuk";   wEn[0] = "MUSIC";
   wForm[1] = "slovomot";    wEn[1] = "MESSAGE";
   wForm[2] = "bildshot";    wEn[2] = "PICTURE";
   wForm[3] = "zarykraft";   wEn[3] = "CHARGE";
   wForm[4] = "zeitchas";    wEn[4] = "TIME";
 
-  // 语法词：档案已经替你注好的
   gForm[0] = "?";           gEn[0] = "question";
   gForm[1] = "furpor";      gEn[1] = "for";
   gForm[2] = "gensmensch";  gEn[2] = "person";
   gForm[3] = "1";           gEn[3] = "one";
   gForm[4] = "nichtpas";    gEn[4] = "not";
 
-  // 连接词：从不提问
   cForm[0] = "vondes";
   cForm[1] = "istvo";
 
-  // 档案一开始就给你的词
   givenForm[0] = "?";          givenEn[0] = "question";
   givenForm[1] = "vondes";     givenEn[1] = "of, from";
   givenForm[2] = "furpor";     givenEn[2] = "for";
@@ -170,13 +133,12 @@ function defineLanguage() {
   givenForm[6] = "comviel";    givenEn[6] = "how many";
   givenForm[7] = "diesapp";    givenEn[7] = "this app";
 
-  // 它们语言里剩下的部分，一直没被读懂
-  xForm[0] = "svetlum";     // light    FR lumiere + RU svet
-  xForm[1] = "kleinpeu";    // small    DE klein + FR peu
-  xForm[2] = "immerlong";   // always   DE immer + EN long
-  xForm[3] = "stimvox";     // voice    DE Stimme + EN voice
-  xForm[4] = "nuitnacht";   // night    FR nuit + DE Nacht
-  xForm[5] = "mnogoviel";   // much     RU mnogo + DE viel
+  xForm[0] = "svetlum";
+  xForm[1] = "kleinpeu";
+  xForm[2] = "immerlong";
+  xForm[3] = "stimvox";
+  xForm[4] = "nuitnacht";
+  xForm[5] = "mnogoviel";
   xForm[6] = ",";
   xForm[7] = "\u2014";
   xForm[8] = ".";
@@ -185,28 +147,28 @@ function defineLanguage() {
   xForm[11] = "1y";
   xForm[12] = "comviel";
   xForm[13] = "diesapp";
-  xForm[15] = "mogukann";     // can       RU mogu + DE kann
-  xForm[16] = "siehvoir";     // to see    DE sieh + FR voir
-  xForm[17] = "mussno";       // must      DE muss + RU nuzhno
-  xForm[18] = "freudejoy";    // joy       DE Freude + EN joy
-  xForm[19] = "teilgive";     // to share  DE teilen + EN give
-  xForm[20] = "drugfreund";   // friend    RU drug + DE Freund
-  xForm[21] = "sprechtel";    // phone     DE sprechen + EN tell
-  xForm[22] = "kraftzell";    // battery   DE Kraft + EN cell
-  xForm[23] = "waklev";       // to wake   EN wake + FR lever
-  xForm[24] = "schirmform";   // app       DE Schirm + form
-  xForm[25] = "spielvox";     // to play   DE spielen + vox
-  xForm[26] = "hochlink";     // top left  DE hoch + links
-  xForm[27] = "hochrecht";    // top right DE hoch + rechts
-  xForm[28] = "balkform";     // bar       DE Balken + form
-  xForm[29] = "lautmehr";     // louder    DE laut + EN more
-  xForm[30] = "leisunder";    // quieter   DE leise + EN under
-  xForm[31] = "sprechtausch"; // to talk   DE sprechen + tauschen
-  xForm[32] = "tauschang";    // exchange  DE tauschen + EN exchange
+  xForm[15] = "mogukann";
+  xForm[16] = "siehvoir";
+  xForm[17] = "mussno";
+  xForm[18] = "freudejoy";
+  xForm[19] = "teilgive";
+  xForm[20] = "drugfreund";
+  xForm[21] = "sprechtel";
+  xForm[22] = "kraftzell";
+  xForm[23] = "waklev";
+  xForm[24] = "schirmform";
+  xForm[25] = "spielvox";
+  xForm[26] = "hochlink";
+  xForm[27] = "hochrecht";
+  xForm[28] = "balkform";
+  xForm[29] = "lautmehr";
+  xForm[30] = "leisunder";
+  xForm[31] = "sprechtausch";
+  xForm[32] = "tauschang";
   xForm[33] = "2";
   xForm[34] = "3";
-  xForm[35] = "dingform";     // object    DE Ding + FR forme
-  xForm[36] = "nimmaend";     // never ends  DE nimmer + EN end
+  xForm[35] = "dingform";
+  xForm[36] = "nimmaend";
 
   xEn[0] = "light";
   xEn[1] = "small";
@@ -246,7 +208,6 @@ function defineLanguage() {
   xEn[36] = "never ends";
 }
 
-// 取一个词的英文（记录页的旁注用）；all 为真时连没读过的词也给出
 function glossOf(code, all) {
   if (code == 10) {
     return "of";
@@ -272,7 +233,6 @@ function glossOf(code, all) {
   return "\u2014";
 }
 
-// 取一个词在屏幕上的写法
 function formOf(code) {
   if (code < 5) {
     return wForm[code];
@@ -286,12 +246,6 @@ function formOf(code) {
   return xForm[code - 12];
 }
 
-
-// 五段铭文对应的五个部件
-
-// ============ 四、铭牌数据：五个部件 ============
-// 每个部件一行：名字、描述、它发出的声音、未来语言那一句、要读的词、
-// 录音的英文转写、三个候选词里哪个才是答案、标记画在哪儿。
 function definePlate() {
   partName[0] = "THE FOUR FIGURES";
   partName[1] = "THE SMALL CELL";
@@ -305,7 +259,6 @@ function definePlate() {
   partEn[3] = "Messages";
   partEn[4] = "Camera";
 
-  // 在部件上播放的那段录音里恢复出来的话
   partText[0] = "what time is it, my phone is dead";
   partCandA[0] = "time";     partCandB[0] = "phone";  partCandC[0] = "dead";
   partAns[0] = "time";
@@ -332,15 +285,10 @@ function definePlate() {
   partObs[3] = "The second square. Opened, it holds short lines written in another hand, answers kept in the order they arrived, each one with a figure beside it.";
   partObs[4] = "The third square. Touched, it opens a circle of dark glass that holds whatever stands in front of it, then flashes as if it had taken something in.";
 
-  // 1  人们可以读出时间
   partCap[0] = [7, 27, 28, 4, 20];
-  // 2  人们必须给它充电，一直
   partCap[1] = [7, 29, 3, 18, 14, 20];
-  // 3  音乐是人的喜悦
   partCap[2] = [0, 11, 30, 6, 7, 20];
-  // 4  人们分享信息和图片
   partCap[3] = [7, 7, 31, 1, 18, 2, 20];
-  // 5  一张照片是给朋友的小小喜悦
   partCap[4] = [2, 11, 13, 30, 6, 32, 20];
 
   partTarget[0] = 4;
@@ -365,22 +313,15 @@ function definePlate() {
   partTickX[4] = 282;   partTickY[4] = 444;
 }
 
-
-// 考古学家留下的那段记录
-
-// ============ 五、记录页数据：一段话，四个空 ============
-// 这段是未来考古学家用未来语言写下的记录，-1 表示这里挖了一个空。
-// noteAnswer 按空格出现的顺序写着每个空该填哪个词。
 function defineNote() {
-  // 记录页正文：一句对一句写下来，-1 表示这里挖了一个空
   noteLines = [
-    47, 11, 33, 20,                                     // the object is a phone
-    38, 11, 4, 18, 48, 20,                              // top left the time, never-ending
-    39, 11, 34, 18, -1, 29, 18, 9, 35, 33, 20,          // top right the battery: ... must, not wake phone
-    8, 36, 11, 37, -1, 20,                              // 1 app is play ...
-    45, 40, 18, 41, 18, 42, 20,                         // 2 bars: louder, quieter
-    45, 36, 11, 43, 18, 7, 44, -1, 20,                  // 2 app is talk: person exchange ...
-    46, 36, 28, 18, 10, -1, 13, 18, 31, 6, 32, 20       // 3 app sees of ... small, share for friend
+    47, 11, 33, 20,
+    38, 11, 4, 18, 48, 20,
+    39, 11, 34, 18, -1, 29, 18, 9, 35, 33, 20,
+    8, 36, 11, 37, -1, 20,
+    45, 40, 18, 41, 18, 42, 20,
+    45, 36, 11, 43, 18, 7, 44, -1, 20,
+    46, 36, 28, 18, 10, -1, 13, 18, 31, 6, 32, 20
   ];
 
   noteGap = [];
@@ -392,16 +333,10 @@ function defineNote() {
 
   noteAnswer = [3, 0, 1, 2];
 
-  // 只有这几个词会带上英文旁注，其余要靠句子去猜
   noteGlossed = [33, 36, 35, 44];
   noteSlots = [-1, -1, -1, -1];
 }
 
-
-
-// ============ 六、主循环 ============
-// 从后往前画：底纹 → 顶栏 → 铭牌 → 手机 → 音量条 → 五个标记 →
-// 中间那一栏（提示 / 打开的部件 / 记录页）→ 备忘录 → 浮层（帮助和开头纸条）
 function draw() {
   background(12, 21, 20);
 
@@ -453,7 +388,6 @@ function draw() {
 
 }
 
-// 顶栏：作品名、副标题、右上角的 ? 和重来按钮
 function drawHeader() {
   noStroke();
   fill(216, 178, 112);
@@ -487,7 +421,6 @@ function drawHeader() {
   noStroke();
 }
 
-// 铭牌纸板：左边放手机，右边一栏留给"打开的部件"或"记录页"
 function drawPlate() {
   noStroke();
   fill(17, 27, 25);
@@ -499,7 +432,6 @@ function drawPlate() {
   noStroke();
 }
 
-// 五个可点的标记：手机开机并停在主屏时才出现；读过的标记变绿
 function drawBadges() {
   if (solved) {
     return;
@@ -559,9 +491,6 @@ function drawBadges() {
   }
 }
 
-
-
-// 手机左侧的音量条，按音量键时弹出
 function drawSound() {
   if (phone.sound <= 0 || phone.vol <= 0) {
     return;
@@ -576,11 +505,6 @@ function drawSound() {
   strokeWeight(1);
 }
 
-
-// 把编号写成他们的语言
-
-// 句首大写，句号或问号之后也要大写
-// 一行字里第 i 个词该怎么写：句首和句号后大写，标点贴着前一个词
 function shownForm(codes, i) {
   let f = formOf(codes[i]);
   let cap = (i == 0);
@@ -596,7 +520,6 @@ function shownForm(codes, i) {
   return f;
 }
 
-// 用同一套字体画一行字
 function drawLine(str, x, y, size) {
   textFont("Arial");
   textAlign(LEFT, TOP);
@@ -605,7 +528,6 @@ function drawLine(str, x, y, size) {
   return textWidth(str);
 }
 
-// 每个词的颜色：实词亮、连接词暗、没读过的更暗
 function codeColor(code) {
   if (code < 5 && read[code]) {
     return color(146, 178, 148);
@@ -613,8 +535,6 @@ function codeColor(code) {
   return color(216, 178, 112);
 }
 
-
-// 同上，但会换行；读过的词在头顶多一行绿色小字（"你的猜测浮在符号上方"）
 function drawCodesWrapped(codes, x, y, size, maxWidth, boxIndex) {
   let all = solved;
   let cx = x;
@@ -634,7 +554,6 @@ function drawCodesWrapped(codes, x, y, size, maxWidth, boxIndex) {
     if (!hug && (read[codes[i]] || all)) {
       rub = glossOf(codes[i], all);
     }
-    // 重复的词表示复数，两个词只注一次
     if (i > 0 && codes[i] == codes[i - 1]) {
       rub = "";
     }
@@ -684,8 +603,6 @@ function drawCodesWrapped(codes, x, y, size, maxWidth, boxIndex) {
   return cy + size - y;
 }
 
-// 这一行里要读的词在第几个位置
-// 这一行里哪个位置是要读的那个词
 function targetIndex(i) {
   for (let k = 0; k < partCap[i].length; k++) {
     if (partCap[i][k] == partTarget[i]) {
@@ -695,16 +612,10 @@ function targetIndex(i) {
   return -1;
 }
 
-// 打开某个部件时，中间那一栏显示的那句话
 function capCodes(i) {
   return partCap[i];
 }
 
-
-
-// ============ 七、备忘录 ============
-// 上半块是档案已经替我们读好的词，下半块是你读出来的词，一条一条往下长
-// 备忘录里的一小节：一条横线 + 一个小标题
 function memoSection(ruleY, labelY, label) {
   stroke(196, 182, 154);
   strokeWeight(1);
@@ -716,8 +627,6 @@ function memoSection(ruleY, labelY, label) {
   text(label, 748, labelY);
 }
 
-// 备忘录里的一条：未来词 + 破折号 + 英文
-// align 用 CENTER 时 y 是文字中线，用 TOP 时是顶边
 function memoEntry(x, y, form, en, s1, s2, c1, c2, align, dy) {
   textFont("Arial");
   textAlign(LEFT, align);
@@ -788,20 +697,10 @@ function drawMemo() {
   textFont("Arial");
 }
 
-
-
-
-
-
-
-
-// ============ 八、记录页：拖词填空 ============
-// 词卡的固定位置（两排，用掉的留空位不重排）
 function chipRect(i) {
   return { x: 352 + (i % 3) * 112, y: 592 + floor(i / 3) * 48, w: 104, h: 28 };
 }
 
-// 鼠标是不是停在第 L 个空上
 function overSlot(L) {
   let r = noteRect[L];
   if (r == null) {
@@ -810,8 +709,6 @@ function overSlot(L) {
   return mouseX > r.x && mouseX < r.x + r.w && mouseY > r.y && mouseY < r.y + r.h;
 }
 
-
-// 画一张可拖的词卡（未来语 + 英文）
 function drawNoteChip(i, x, y, w, h) {
   noStroke();
   fill(250, 244, 230);
@@ -839,7 +736,6 @@ function drawNoteChip(i, x, y, w, h) {
   text(f, x + (w - tw) / 2, y + 7);
 }
 
-// 画一个空：空着是一条虚线框，填对了就显示词和释义
 function drawSlot(L, active) {
   let r = noteRect[L];
   noStroke();
@@ -886,9 +782,6 @@ function drawSlot(L, active) {
   text(f, r.x + (r.w - tw) / 2, r.y + 13);
 }
 
-
-// 整页记录：标题、进度、段落（四个空）、底部五张词卡；
-// 四个都填对之后整页换成英文
 function drawRecordPanel() {
   let X = 352;
   let W = 336;
@@ -1020,8 +913,6 @@ function drawRecordPanel() {
   }
 }
 
-// ============ 九、中间那一栏 ============
-// 什么都没打开时，只留一句提示
 function drawQuiet() {
   textAlign(LEFT, TOP);
   textFont("Arial");
@@ -1030,7 +921,6 @@ function drawQuiet() {
   text("click a marker on the object", 372, 146);
 }
 
-// 打开某个部件：名字、描述、要读的那句话、录音转写、部件小图
 function drawPartPanel(i) {
   let x = 372;
   let w = 300;
@@ -1087,8 +977,6 @@ function drawPartPanel(i) {
   drawPartZoom(i, x + 48, 610);
 }
 
-// 录音转写：三个候选词标出来
-// 把录音转写排成一行或两行，返回每个词的位置（画和点选共用一套坐标）
 function transcriptWords(i, x, y, size, maxW) {
   let words = partText[i].split(" ");
   let out = [];
@@ -1109,7 +997,6 @@ function transcriptWords(i, x, y, size, maxW) {
   return out;
 }
 
-// 画转写：三个候选词标色，鼠标停上去亮起来
 function drawTranscript(i, x, y, size, hoverWord) {
   let cells = transcriptWords(i, x, y, size, 276);
   textFont("Arial");
@@ -1155,7 +1042,6 @@ function drawTranscript(i, x, y, size, hoverWord) {
   }
 }
 
-// 去掉标点，只留词本身
 function cleanWord(w) {
   let out = "";
   for (let i = 0; i < w.length; i++) {
@@ -1167,13 +1053,10 @@ function cleanWord(w) {
   return out.toLowerCase();
 }
 
-// 这个词是不是这一块的候选之一
 function isCand(i, word) {
   return word == partCandA[i] || word == partCandB[i] || word == partCandC[i];
 }
 
-// 鼠标停在哪个候选词上（没有就返回空字符串）
-// 鼠标停在哪个候选词上
 function transcriptHover(i) {
   let words = partText[i].split(" ");
   let cx = 524;
@@ -1194,7 +1077,6 @@ function transcriptHover(i) {
   return "";
 }
 
-// 点下去时在哪个候选词上
 function transcriptAt(i) {
   let cells = transcriptWords(i, 384, 430, 12, 276);
   for (let k = 0; k < cells.length; k++) {
@@ -1210,11 +1092,6 @@ function transcriptAt(i) {
   return "";
 }
 
-
-// 右上角 ? 打开的说明页
-
-// ============ 十、浮层 ============
-// 开头那张纸条：告诉未来的人先按电源键
 function drawIntro() {
   noStroke();
   fill(0, 0, 0, 150);
@@ -1260,7 +1137,6 @@ function drawIntro() {
   pop();
 }
 
-// 右上角 ? 打开的说明页
 function drawNote() {
   noStroke();
   fill(0, 0, 0, 150);
@@ -1298,14 +1174,6 @@ function drawNote() {
   textFont("Arial");
 }
 
-
-// 五段铭文对应的五个部件
-
-// ------------------------------------------------------------
-
-// ============ 十一、手机类 ============
-// 整部手机就是一个对象：位置、开关、音量、电量、当前打开的是哪个 app。
-// 每个画面都有自己的方法，draw() 里只调用 phone.show()。
 class Phone {
   constructor(x, y, w, h) {
     this.x = x;
@@ -1322,7 +1190,6 @@ class Phone {
     this.flash = 0;
   }
 
-  // 外框：机身、屏幕、边缘的按钮
   show() {
     noStroke();
     fill(0, 0, 0, 120);
@@ -1341,7 +1208,6 @@ class Phone {
     this.edge();
   }
 
-  // 屏幕里画什么，取决于 phone.view（0 主屏 / 1 信息 / 2 相机 / 3 时钟 / 4 音乐）
   screen() {
     let sx = this.x + 12;
     let sy = this.y + 12;
@@ -1357,7 +1223,6 @@ class Phone {
     rect(sx, sy, sw, sh, 26);
 
     if (!this.on) {
-      // 只画玻璃，不带机身
       fill(255, 255, 255, 6);
       rect(sx, sy, sw, sh * 0.4, 26);
       return;
@@ -1399,7 +1264,6 @@ class Phone {
     }
   }
 
-  // 屏幕上方的音量条
   volumeBar(sx, sy, sw) {
     let x = sx + 14;
     let y = sy + 44;
@@ -1425,7 +1289,6 @@ class Phone {
     }
   }
 
-  // 状态栏：时间、电量
   status(sx, sy, sw) {
     noStroke();
     fill(150, 176, 170);
@@ -1455,7 +1318,6 @@ class Phone {
     text(round(this.charge * 100) + "%", bx - 22, by + 5);
   }
 
-  // 主屏：三个 app 图标和底部的 home 条
   home(sx, sy, sw, sh) {
     noStroke();
     fill(120, 150, 152, 26);
@@ -1478,7 +1340,6 @@ class Phone {
 
   }
 
-  // 单个 app 图标（音乐 / 信息 / 相机）
   icon(cx, cy, kind) {
     noStroke();
     if (kind == 0) {
@@ -1509,7 +1370,6 @@ class Phone {
     }
   }
 
-  // 信息 app：对方发来一张照片，两条回复
   chatView(sx, sy, sw, sh) {
     noStroke();
     fill(16, 30, 34);
@@ -1556,7 +1416,6 @@ class Phone {
     text("\uD83D\uDE0D", sx + 143, ry + 47);
   }
 
-  // 相机 app：把电脑摄像头的画面裁进手机屏幕
   cameraView(sx, sy, sw, sh) {
     noStroke();
     fill(8, 14, 16);
@@ -1616,7 +1475,6 @@ class Phone {
 
   }
 
-  // 音乐 app：唱片封套、歌名、进度条、播放暂停
   musicView(sx, sy, sw, sh) {
     noStroke();
     fill(10, 20, 24);
@@ -1678,7 +1536,6 @@ class Phone {
       text("Rick Astley", sx + 16, ay + aw + 42);
     }
 
-    // 进度条
     let px = sx + 16;
     let pw = sw - 32;
     let py = ay + aw + 62;
@@ -1691,7 +1548,6 @@ class Phone {
     fill(216, 178, 112);
     rect(px, py, pw * prog, 3, 2);
 
-    // 播放 / 暂停
     let bx = sx + sw / 2;
     let by = py + 34;
     noFill();
@@ -1713,7 +1569,6 @@ class Phone {
     text("tap the sleeve to play or stop", sx + sw / 2, by + 24);
   }
 
-  // 时钟 app
   clockView(sx, sy, sw, sh) {
     noStroke();
     fill(9, 18, 22);
@@ -1727,7 +1582,6 @@ class Phone {
     text("Monday 14 April", sx + sw / 2, sy + 170);
   }
 
-  // 机身边缘：右边的电源条、左边的两个音量条
   edge() {
     noStroke();
     fill(52, 64, 58);
@@ -1751,10 +1605,6 @@ class Phone {
   }
 }
 
-
-
-// ============ 十二、小图与交互 ============
-// 五个部件的放大图（时钟、电池、音乐、信息、相机）
 function drawPartZoom(i, cx, cy) {
   noStroke();
   if (i == 0) {
@@ -1814,11 +1664,6 @@ function drawPartZoom(i, cx, cy) {
   }
 }
 
-
-// 点击怎么解释
-
-// 一次点击从上到下判断：浮层 → 顶栏按钮 → 电源/音量 → 手机里的 app →
-// 五个标记 → 记录页的词卡 → 录音转写里的候选词
 function mousePressed() {
   if (showIntro) {
     showIntro = false;
@@ -1919,7 +1764,6 @@ function mousePressed() {
   }
 }
 
-// 松开鼠标：拖着的词卡落在哪个空里，对了就填上，错了闪红
 function mouseReleased() {
   if (noteHeld < 0) {
     return;
@@ -1941,8 +1785,6 @@ function mouseReleased() {
   noteHeld = -1;
 }
 
-// ============ 十三、资源和动作 ============
-// 加载一张图；先找 assets/，找不到就找同名的（p5 网页编辑器没有文件夹时用）
 function loadStill(path, which) {
   let im = new Image();
   im.onload = function () {
@@ -1953,7 +1795,6 @@ function loadStill(path, which) {
     }
   };
   im.onerror = function () {
-    // p5 网页编辑器里没有文件夹，所以退一步找同名的文件
     let alt = new Image();
     alt.onload = function () {
       if (which == "photo") {
@@ -1967,7 +1808,6 @@ function loadStill(path, which) {
   im.src = path;
 }
 
-// 第一次需要时才创建音乐对象，并处理"文件不存在"的兜底
 function ensureSong() {
   if (audio != null) {
     return;
@@ -2003,15 +1843,12 @@ function ensureSong() {
   });
 }
 
-// 开始播放
 function playMusic() {
   musicWanted = true;
   ensureSong();
-  // 这句在点击事件里执行，浏览器才允许播放
   audio.play().catch(function () {});
 }
 
-// 暂停
 function pauseMusic() {
   musicWanted = false;
   if (audio != null) {
@@ -2019,7 +1856,6 @@ function pauseMusic() {
   }
 }
 
-// 电源键：开 / 关
 function togglePower() {
   phone.on = !phone.on;
   phone.view = 0;
@@ -2029,7 +1865,6 @@ function togglePower() {
   }
 }
 
-// 音量键：同时改手机上的条和真正的声音
 function setVolume(v) {
   phone.vol = constrain(v, 0, 1);
   phone.volTimer = 110;
@@ -2038,7 +1873,6 @@ function setVolume(v) {
   }
 }
 
-// 打开摄像头（需要 http/https，双击本地文件是打不开的）
 function startCamera() {
   if (cam != null) {
     return;
@@ -2053,13 +1887,11 @@ function startCamera() {
   }
 }
 
-// 底部的 home 条：回到主屏
 function goHome() {
   phone.view = 0;
   openPart = -1;
 }
 
-// 点开第 i 个部件：打开对应的 app、播放它的声音、把中间那一栏换成它
 function inspect(i) {
   openPart = i;
 
@@ -2088,7 +1920,6 @@ function inspect(i) {
   }
 }
 
-// 在转写里点了一个词：对了写进备忘录，错了标红
 function tryTranscript(i, word) {
   let target = partTarget[i];
 
@@ -2108,7 +1939,6 @@ function tryTranscript(i, word) {
   wrongWord[i] = word;
 }
 
-// 五个词都读完了吗？读完就把记录页打开
 function checkSolved() {
   let count = 0;
   for (let i = 0; i < 5; i++) {
@@ -2120,5 +1950,3 @@ function checkSolved() {
     solved = true;
   }
 }
-
-

@@ -1,0 +1,52 @@
+:root {
+  --bg: #0c1514;
+  --panel: #101e1c;
+  --ink: #e4dccb;
+  --muted: #8d9b93;
+  --acc: #d8b268;
+  --paper: #eee6d2;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.65 Arial, Helvetica, sans-serif;
+}
+nav {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  padding: 18px 32px;
+  border-bottom: 1px solid #22322d;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+nav .brand { color: var(--acc); font-weight: bold; margin-right: auto; letter-spacing: 0.14em; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--paper); }
+nav a.on { color: var(--acc); }
+main { max-width: 760px; margin: 0 auto; padding: 56px 32px 96px; }
+h1 { font-size: 38px; line-height: 1.2; margin: 0 0 6px; color: var(--acc); font-weight: bold; }
+h2 { font-size: 20px; margin: 44px 0 10px; color: var(--ink); }
+h3 { font-size: 16px; margin: 30px 0 6px; color: var(--acc); font-weight: bold; }
+p { margin: 0 0 16px; }
+.lede { font-size: 19px; color: var(--ink); }
+.muted { color: var(--muted); font-size: 14px; }
+a { color: var(--acc); }
+hr { border: 0; border-top: 1px solid #22322d; margin: 44px 0; }
+img { display: block; width: 100%; margin: 26px 0; border-radius: 4px; }
+pre {
+  background: var(--panel);
+  border: 1px solid #24332f;
+  border-radius: 4px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font: 13px/1.55 "Courier New", monospace;
+  color: #c9c0aa;
+}
+ol { padding-left: 22px; }
+ol li { margin-bottom: 12px; }
+.ref { margin-bottom: 22px; }
+.ref b { color: var(--ink); }
+footer { padding: 40px 32px 60px; text-align: center; color: var(--muted); font-size: 13px; }

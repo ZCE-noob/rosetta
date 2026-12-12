@@ -1,8 +1,8 @@
 :root {
-  --paper: #f4efe4;
+  --paper: #d9d9d9;
   --ink: #2b2a26;
   --soft: #6a6459;
-  --line: #d8d0bd;
+  --line: #bcbcbc;
   --acc: #8a6231;
   --panel: #101e1c;
 }
@@ -137,4 +137,35 @@ footer {
 .play-foot a { color: var(--acc); text-decoration: none; border-bottom: 1px solid #cbb894; margin-right: 8px; }
 @media (max-width: 640px) {
   .frame iframe { height: 62vh; }
+}
+
+/* 参考卡片 */
+.ref {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 20px;
+  align-items: start;
+  margin: 0 0 30px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.ref:last-of-type { border-bottom: 0; }
+.ref figure { margin: 0; }
+.ref figure img {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #cfcfcf;
+}
+.ref figcaption {
+  font: 11px/1.45 Arial, sans-serif;
+  color: var(--soft);
+  margin-top: 6px;
+}
+.ref-body p { margin: 0 0 8px; }
+.ref-link { font: 12.5px/1.5 Arial, sans-serif; }
+.ref-link a { color: var(--acc); text-decoration: none; border-bottom: 1px solid #b09a72; }
+@media (max-width: 640px) {
+  .ref { grid-template-columns: 1fr; gap: 10px; }
+  .ref figure img { max-width: 260px; }
 }

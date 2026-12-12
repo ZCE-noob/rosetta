@@ -97,3 +97,44 @@ footer {
   h1 { font-size: 27px; }
   h2 { font-size: 19px; }
 }
+
+/* 可体验的嵌入 */
+.play {
+  margin: 46px calc(50% - 50vw) 54px;
+  padding: 0 28px;
+}
+.play-head, .play-foot {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.play-head { margin-bottom: 18px; }
+.play-head h2 { border: 0; padding: 0; margin: 0 0 6px; font-size: 21px; }
+.play-head p {
+  font: 14px/1.6 Arial, sans-serif;
+  color: var(--soft);
+  margin: 0;
+}
+.frame {
+  max-width: 1120px;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #0b1413;
+  box-shadow: 0 18px 40px rgba(20, 16, 10, 0.18);
+}
+.frame iframe {
+  display: block;
+  width: 100%;
+  height: min(70vh, 700px);
+  border: 0;
+}
+.play-foot {
+  margin-top: 14px;
+  font: 13px/1.6 Arial, sans-serif;
+  color: var(--soft);
+}
+.play-foot a { color: var(--acc); text-decoration: none; border-bottom: 1px solid #cbb894; margin-right: 8px; }
+@media (max-width: 640px) {
+  .frame iframe { height: 62vh; }
+}

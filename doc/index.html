@@ -3,30 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home — Rosetta</title>
+<title>Rosetta — documentation</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav>
-  <span class="brand">ROSETTA</span>
-  <a href="index.html" class="on">Home</a>
-  <a href="message.html" class="">Message</a>
-  <a href="process.html" class="">Process</a>
-  <a href="code.html" class="">Inside the code</a>
-  <a href="references.html" class="">References</a>
-</nav>
+<nav><span class="brand">ROSETTA</span><a href="../">The piece</a><a href="./" class="on">Documentation</a></nav>
 <main>
-
-<h1>Rosetta</h1>
-<p class="lede">a rosetta for objects</p>
-<p>A phone from our layer, five words in a language after ours, and a memorandum you fill in
-by using the object. You cannot read a word of it until you have touched the thing it is
-written about.</p>
-<p><a href="https://zce-noob.github.io/rosetta/">Open the piece</a> &nbsp;·&nbsp;
-<a href="https://github.com/ZCE-noob/rosetta">Source</a></p>
-<img src="../media/plate.jpg" alt="The plate: a phone and the memorandum">
-
+<h1>ROSETTA — a rosetta for future archaeologists</h1>
+<p class="links"><a href="https://zce-noob.github.io/rosetta/">Live</a><span>·</span><a href="https://github.com/ZCE-noob/rosetta">Code</a></p>
+<p class="byline">Ce Zhang · Creative Coding Lab · Fall 2026</p>
+<p class="lede">Imagine a future archaeologist's desk: you have a smartphone from a thousand years ago, a dead language nobody speaks anymore, and a blank notebook to fill in as you figure things out. Instead of looking words up in a dictionary, you learn what they mean by actually using the phone and seeing what it does.</p>
+<blockquote><p>“Read and understand the phone and the language we leave to you. Hope you can understand us from 1000 years ago.”</p></blockquote>
+<figure><img src="media/02-plate.jpg" alt="The plate: the phone, the line being read, the memorandum."><figcaption>The plate: the phone, the line being read, the memorandum.</figcaption></figure>
+<h2>1. Process: Design and Composition</h2>
+<p>I started with a pretty simple question: if someone finds our stuff a thousand years from now, how will they make sense of our language and daily life? My first sketch took this very literally. I put an ancient amphora and a smartphone side by side, added three questions for each, and wrapped up with an archive page. It looked fine on paper, but once people tried it, the flaw was obvious. Answering questions about an object just feels like taking a quiz, whereas I wanted that feeling of recognizing how an object works even when the text around it makes zero sense.</p>
+<p>So for the second version, I ditched the timeline and focused on just one object. I settled on a fixed three-column layout: the phone on the left, the active line of text in the middle, and your notes (the memorandum) on the right. Keeping the notes visible the whole time is important because the whole experience relies on cross-referencing. You're constantly comparing a new, unreadable word against the ones you've already figured out.</p>
+<h3>What didn't work, and what I changed</h3>
+<p>At first, all five lines of the inscription sat permanently in the middle column. That turned the screen into a giant wall of text. There wasn't enough breathing room for the specific part you were working on, so reading felt more like scanning a grocery list. Now, the lines only show up one at a time inside a panel when you click a hotspot on the phone.</p>
+<p>I also cut the three-question quiz I originally put after the five words. Those questions only checked if you memorized your notes, not whether you could actually read the language. Instead, I built a "record" page: a short paragraph written in the future language with four words missing, where you have to drag the right words back in from the five you learned. If you really understand the vocabulary, you should be able to piece together a paragraph you've never seen before.</p>
+<p>In an early draft of that record page, I put translation hints (glosses) above every single word. It seemed helpful at first, but it totally ruined the puzzle because there was nothing left to figure out on your own. Now, only four words have hints, and you have to guess the rest from context.</p>
+<figure><img src="media/03-part.jpg" alt="One part open: the line to read and the transcript of its recording."><figcaption>One part open: the line to read and the transcript of its recording.</figcaption></figure>
+<p><strong>What changed after user testing.</strong> The very first person to test the project couldn't even get past the start screen. The phone screen was black, there was just a thin bar on the side, and nothing told them it was a power button. That's the only real instruction the piece needs, and I didn't want to break immersion by writing a tutorial in my own voice. So I added a small note at the beginning from the people who left the phone behind: Study this phone. It was ours, and it mattered to us more than it looks. To begin, press the power bar on its right edge.</p>
+<figure><img src="media/01-intro.jpg" alt="The piece opens with a slip of paper from the people who left the phone."><figcaption>The piece opens with a slip of paper from the people who left the phone.</figcaption></figure>
+<h2>2. Process: Technical</h2>
+<p><strong>Representing the language as numbers.</strong> None of the words are hard-coded into the drawing functions. Every word is just an integer, so a line of text is really just an array of numbers:</p>
+<pre>partCap[0] = [7, 27, 28, 4, 20];</pre>
+<p>Everything lives in one numbering system: 0 to 4 are the five main words you have to discover, 5 to 9 are grammar words already translated in the archive, 10 and 11 are connectors, and anything 12 and up is decorative text or punctuation. Two helper functions turn those IDs into what you see on screen: formOf(code) grabs the written word, and glossOf(code, all) returns its meaning (or just a dash if you haven't unlocked it yet). Because everything pulls from this single rule, translations automatically pop up everywhere as you learn them, and a word looks identical whether it's on the phone plate, in your notes, or on a draggable chip. Adding a new word is as easy as adding one row to the table.</p>
+<p><strong>One layout calculation for both drawing and clicking.</strong> Each audio transcript only gets measured once. transcriptWords() calculates the x, y, and width for every word, and that same array handles both rendering the text on canvas and checking what your mouse is hovering over. Having a single source of truth means the text and the click hitboxes never drift out of sync. If the visuals and the click targets don't match up, the whole interface breaks.</p>
+<figure><img src="media/04-record.jpg" alt="The record: four gaps, five words to drag back in."><figcaption>The record: four gaps, five words to drag back in.</figcaption></figure>
+<p><strong>Technical workarounds.</strong> I originally used p5.sound for the audio, but it kept stalling during preload and the canvas wouldn't even show up. I ended up swapping it out for a standard browser Audio element that loads on demand. Images gave me a similar headache: p5's loadImage() breaks when you open the HTML file locally, so I drew the photo and cover art onto the canvas using plain JavaScript Image objects instead. The webcam feature still requires http or https, though, since browsers block camera access on local files.</p>
+<p><strong>What I'd clean up next time.</strong> Right now, the record page is laid out using one giant loop that moves a cursor forward, wraps lines, draws text, and saves the bounding boxes for the blank gaps all at once. It gets the job done, but juggling three conditional branches and two different line heights inside one function gets messy; lines starting with a blank gap end up spaced slightly tighter than lines starting with a normal word. A much cleaner approach would be separating the layout math from the drawing: feed tokens in, get clean lines and gap coordinates back, and then render them. I'd also love to replace the text transcripts with actual voice recordings.</p>
+<h2>3. Reflection and Future Development</h2>
+<p><strong>How the idea evolved.</strong> My original proposal was about two different objects separated by a thousand years. The final version is much smaller in scope: just one object and a quiet moment of paying attention to it. Still, the core question stayed the same. What can someone in the future actually figure out from the everyday things we leave behind? As it turns out, you can't recover a full story, nor are you left completely in the dark. You might just manage to piece together five words, assuming the object still works the way it used to.</p>
+<p><strong>What worked well.</strong> The core interaction loop really clicks. You play around with the phone, hear what a feature does, spot the matching word in the transcript, and watch your notebook fill up. At the same time, the main inscription slowly unlocks until the last blank is filled and the whole thing makes sense. Watching those hints go from random guesses to words you actually recognize is the best part of the experience.</p>
+<p><strong>What could be better.</strong> Visually, the record page is the weakest link. Putting four fixed-width blanks inside flowing text led to the messy layout workaround I mentioned earlier, and the page ends up looking pretty text-heavy compared to the main screen. Also, two of the five words you learn (message and picture) act as decoys on that final page. That was intentional so the puzzle wouldn't be too obvious, though it does mean two words never get used in the ending.</p>
+<p><strong>How feedback shaped the piece.</strong> Beyond the very first tester getting stuck on the black screen (which led to the opening note), later testers told me the interface felt overwhelming at first. That feedback pushed me to rewrite the intro, clean up the reading panel, and stop showing all five lines of the inscription at once. It's a tricky balance: if you explain too much, there's no fun in discovering things, but if you explain nothing at all, people just get frustrated.</p>
+<p><strong>Next steps.</strong> Ideally, the transcripts would be real audio recordings so you're actually listening to someone speak while reading along. Adding a second object would also be a great test, since it would force you to apply the same notebook to a totally new context, which is the only real way to see if the language feels like a usable system rather than a one-off puzzle. And if I ever made a physical version of this, I'd love to build it as a mystery box with zero instructions printed on the outside.</p>
+<h2>4. Credits &amp; References</h2>
+<p><strong>AI and feedback.</strong> I used Gemini to help build the vocabulary and grammar of the constructed language. I came up with the rules first (each word blends two languages from English, German, French, and Russian without being an actual word in any of them, plurals are doubled, negation is its own word, and standard punctuation stays) and then generated words that fit, cross-checking them against dictionaries and tweaking them by hand. The overall structure, layout, and reading loop took shape after talking with Ian, whose questions about what a future archaeologist would realistically notice completely changed how the main screen looks.</p>
+<p><strong>Extra technical pieces.</strong> Aside from standard p5 drawing, arrays, loops, functions, one class, and mouse events covered in class, I used three extra things: drawingContext to render the photo and camera feed directly onto the canvas, a native Audio element for the music, and createCapture(VIDEO) for the webcam.</p>
+<h3>Conceptual references</h3>
+<p>The Rosetta Stone — British Museum. An ancient slab that helped scholars decode a dead language by showing the same text in three scripts side by side, which inspired the whole premise.
+<a href="https://www">https://www</a>.britishmuseum.org/collection/object/Y_EA24</p>
+<p>Pompeii — Parco Archeologico. Everyday life frozen in time by accident, showing how ordinary objects reveal a lot about the people who used them.
+<a href="https://pompeiisites">https://pompeiisites</a>.org/en/</p>
+<p>Chants of Sennaar — Rundisc. A game where you figure out a language purely by watching how people interact with things, jotting down your guesses until they're confirmed.
+<a href="https://store">https://store</a>.steampowered.com/app/1931770/</p>
+<p><strong>Technical references.</strong> p5.js reference and the p5.js Web Editor.</p>
+<p class="links"><a href="https://zce-noob.github.io/rosetta/">Live</a><span>·</span><a href="https://github.com/ZCE-noob/rosetta">Code</a></p>
+<p class="closing">You are not translating their words. You are translating their object.</p>
 </main>
-<footer>Rosetta · Creative Coding Lab · Fall 2026 · Ce</footer>
+<footer>Rosetta · Creative Coding Lab · Fall 2026 · Ce Zhang</footer>
 </body>
 </html>
